@@ -1,0 +1,8 @@
+{
+  "type": "MealEvent",
+  "recordedAt": "2026-06-10",
+  "unknownField": true,
+  "meal": {
+    "items": []
+  }
+}

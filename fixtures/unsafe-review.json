@@ -1,0 +1,9 @@
+{
+  "type": "ReviewEvent",
+  "eventId": "review-unsafe",
+  "recordedAt": "2026-06-10T20:00:00.000Z",
+  "review": {
+    "status": "reviewed",
+    "summary": "Milk caused the reaction and you should avoid it."
+  }
+}

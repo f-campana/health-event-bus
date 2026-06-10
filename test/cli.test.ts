@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { describe, it } from "node:test";
+
+const CLI = "dist/src/index.js";
+
+function run(args: string[]) {
+  return spawnSync(process.execPath, [CLI, ...args], {
+    cwd: process.cwd(),
+    encoding: "utf8"
+  });
+}
+
+describe("health-event CLI", () => {
+  it("validates valid fixtures and rejects invalid fixtures", () => {
+    const valid = run(["validate", "fixtures/valid-events.json", "--json"]);
+    assert.equal(valid.status, 0);
+    assert.equal(JSON.parse(valid.stdout).eventCount, 6);
+
+    const invalid = run(["validate", "fixtures/invalid-event.json"]);
+    assert.equal(invalid.status, 1);
+    assert.match(invalid.stderr, /unknownField/);
+  });
+
+  it("redacts and exports files", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "health-event-bus-"));
+    try {
+      const redactedPath = join(dir, "redacted.json");
+      const csvPath = join(dir, "events.csv");
+
+      const redacted = run(["redact", "fixtures/valid-events.json", "--out", redactedPath, "--strip-free-text"]);
+      assert.equal(redacted.status, 0);
+      assert.equal(readFileSync(redactedPath, "utf8").includes("sample@example.com"), false);
+      assert.equal(readFileSync(redactedPath, "utf8").includes("\"notes\""), false);
+
+      const exported = run(["export", "fixtures/valid-events.json", "--format", "csv", "--out", csvPath]);
+      assert.equal(exported.status, 0);
+      assert.match(readFileSync(csvPath, "utf8"), /^eventId,type,recordedAt,primaryLabel,detailCount,tags/);
+    } finally {
+      await rm(dir, { force: true, recursive: true });
+    }
+  });
+
+  it("summarizes as JSON", () => {
+    const summary = run(["summarize", "fixtures/valid-events.json", "--json"]);
+
+    assert.equal(summary.status, 0);
+    assert.equal(JSON.parse(summary.stdout).totalEvents, 6);
+  });
+});
