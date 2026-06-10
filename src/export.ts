@@ -1,6 +1,20 @@
 import type { HealthEvent } from "./events";
 
 const CSV_COLUMNS = ["eventId", "type", "recordedAt", "primaryLabel", "detailCount", "tags"] as const;
+const MEAL_ITEM_CSV_COLUMNS = [
+  "eventId",
+  "type",
+  "recordedAt",
+  "mealName",
+  "itemIndex",
+  "itemName",
+  "quantity",
+  "unit",
+  "brand",
+  "preparation",
+  "ingredients",
+  "tags"
+] as const;
 
 export function eventsToJsonl(events: HealthEvent[]): string {
   return `${events.map((event) => JSON.stringify(event)).join("\n")}\n`;
@@ -17,6 +31,31 @@ export function eventsToCsv(events: HealthEvent[]): string {
   ]);
 
   return `${[CSV_COLUMNS, ...rows].map((row) => row.map(csvEscape).join(",")).join("\n")}\n`;
+}
+
+export function eventsToMealItemCsv(events: HealthEvent[]): string {
+  const rows = events.flatMap((event) => {
+    if (event.type !== "MealEvent") {
+      return [];
+    }
+
+    return event.meal.items.map((item, index) => [
+      event.eventId,
+      event.type,
+      event.recordedAt,
+      event.meal.name ?? "",
+      String(index + 1),
+      item.name,
+      item.quantity === undefined ? "" : String(item.quantity),
+      item.unit ?? "",
+      item.brand ?? "",
+      item.preparation ?? "",
+      item.ingredients?.join("|") ?? "",
+      event.tags?.join("|") ?? ""
+    ]);
+  });
+
+  return `${[MEAL_ITEM_CSV_COLUMNS, ...rows].map((row) => row.map(csvEscape).join(",")).join("\n")}\n`;
 }
 
 export function primaryLabel(event: HealthEvent): string {

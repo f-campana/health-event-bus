@@ -27,7 +27,9 @@ health-event validate file.json
 health-event redact file.json --out redacted.json
 health-event redact file.json --out redacted.json --strip-free-text
 health-event export file.json --format csv --out events.csv
+health-event export file.json --format csv-items --out meal-items.csv
 health-event export file.json --format jsonl --out events.jsonl
+health-event schema --out schema.json
 health-event summarize file.json --json
 ```
 
@@ -39,7 +41,18 @@ The CLI accepts a single event, an array of events, or an `ExportBundle`:
   "bundleId": "bundle-2026-06-10",
   "createdAt": "2026-06-10T21:00:00.000Z",
   "schemaVersion": "1.0.0",
-  "events": []
+  "events": [
+    {
+      "type": "ContextEvent",
+      "eventId": "context-001",
+      "recordedAt": "2026-06-10T07:00:00.000Z",
+      "context": {
+        "category": "sleep",
+        "value": 7.5,
+        "unit": "hours"
+      }
+    }
+  ]
 }
 ```
 
@@ -54,6 +67,30 @@ The CLI accepts a single event, an array of events, or an `ExportBundle`:
 - `ExportBundle`: portable wrapper for a group of events.
 
 Validation is strict: unknown keys are rejected, required fields must be present, date-times must be ISO 8601 strings, and remote HTTP(S) references are rejected.
+
+## JSON Schema and Examples
+
+The machine-readable JSON Schema is generated from `src/schema.ts`:
+
+```sh
+npm run schema
+health-event schema --out schema.json
+health-event schema
+```
+
+The checked-in schema lives at `schema/health-event.schema.json`. It covers single events, event arrays, and `ExportBundle` documents. The CLI validator remains authoritative for runtime checks, including local-only reference enforcement and review copy that avoids causality, diagnosis, treatment, or safety guidance.
+
+Examples are generated from `fixtures/valid-events.json`:
+
+```sh
+npm run examples
+```
+
+Generated files live in `examples/` and include one `ExportBundle` plus one example per supported event type.
+
+## CSV Exports
+
+`--format csv` exports one row per event with a compact descriptive label. `--format csv-items` exports one row per `MealEvent.meal.items[]` entry with event context, meal name, item fields, ingredients, and tags. Other nested arrays remain in the event-level CSV or JSONL exports until a broader normalization pass is needed.
 
 ## Redaction
 

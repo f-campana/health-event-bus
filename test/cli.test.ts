@@ -45,6 +45,21 @@ describe("health-event CLI", () => {
     }
   });
 
+  it("writes JSON Schema files", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "health-event-bus-"));
+    try {
+      const schemaPath = join(dir, "schema.json");
+      const schema = run(["schema", "--out", schemaPath]);
+
+      assert.equal(schema.status, 0);
+      const parsed = JSON.parse(readFileSync(schemaPath, "utf8"));
+      assert.equal(parsed.$schema, "https://json-schema.org/draft/2020-12/schema");
+      assert.equal(parsed.$defs.ExportBundle.properties.schemaVersion.const, "1.0.0");
+    } finally {
+      await rm(dir, { force: true, recursive: true });
+    }
+  });
+
   it("summarizes as JSON", () => {
     const summary = run(["summarize", "fixtures/valid-events.json", "--json"]);
 

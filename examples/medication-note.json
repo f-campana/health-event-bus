@@ -1,0 +1,16 @@
+{
+  "type": "MedicationNote",
+  "eventId": "medication-001",
+  "recordedAt": "2026-06-10T08:00:00.000Z",
+  "timezone": "Europe/Paris",
+  "medication": {
+    "name": "Neutral supplement log",
+    "status": "taken",
+    "takenAt": "2026-06-10T08:00:00.000Z",
+    "dose": {
+      "amount": 1,
+      "unit": "tablet"
+    }
+  },
+  "notes": "Recorded as entered."
+}

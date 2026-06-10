@@ -8,11 +8,15 @@
   },
   "files": [
     "dist",
+    "examples",
+    "schema",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "schema": "npm run build && node dist/src/index.js schema --out schema/health-event.schema.json",
+    "examples": "node scripts/generate-examples.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test dist/test/**/*.test.js",
     "check": "npm run typecheck && npm test"

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-import { eventsToCsv, eventsToJsonl } from "./export";
+import { eventsToCsv, eventsToJsonl, eventsToMealItemCsv } from "./export";
 import { formatValidationIssues, validateHealthDocument } from "./events";
 import { messageFromError, readJsonFile, writeJsonFile, writeTextFile } from "./io";
 import { redactDocument } from "./redact";
+import { getHealthEventJsonSchema } from "./schema";
 import { summarizeEvents } from "./summary";
 
 interface ParsedArgs {
@@ -34,6 +35,8 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
         return await runRedact(parsed);
       case "export":
         return await runExport(parsed);
+      case "schema":
+        return await runSchema(parsed);
       case "summarize":
         return await runSummarize(parsed);
       default:
@@ -126,8 +129,8 @@ async function runRedact(parsed: ParsedArgs): Promise<number> {
 async function runExport(parsed: ParsedArgs): Promise<number> {
   const format = stringOption(parsed, "format");
   const outputPath = stringOption(parsed, "out");
-  if (!format || !["csv", "jsonl"].includes(format)) {
-    throw new Error("export requires --format csv|jsonl.");
+  if (!format || !["csv", "csv-items", "jsonl"].includes(format)) {
+    throw new Error("export requires --format csv|csv-items|jsonl.");
   }
 
   if (!outputPath) {
@@ -136,9 +139,34 @@ async function runExport(parsed: ParsedArgs): Promise<number> {
 
   const input = await readInput(parsed);
   const validation = assertValid(input);
-  const content = format === "csv" ? eventsToCsv(validation.events) : eventsToJsonl(validation.events);
+  let content: string;
+  switch (format) {
+    case "csv":
+      content = eventsToCsv(validation.events);
+      break;
+    case "csv-items":
+      content = eventsToMealItemCsv(validation.events);
+      break;
+    default:
+      content = eventsToJsonl(validation.events);
+      break;
+  }
   await writeTextFile(outputPath, content);
-  console.log(`Wrote ${validation.events.length} event(s) to ${outputPath}.`);
+  console.log(`Wrote ${format} export for ${validation.events.length} event(s) to ${outputPath}.`);
+  return 0;
+}
+
+async function runSchema(parsed: ParsedArgs): Promise<number> {
+  const outputPath = stringOption(parsed, "out");
+  const schema = getHealthEventJsonSchema();
+
+  if (outputPath) {
+    await writeJsonFile(outputPath, schema);
+    console.log(`Wrote JSON Schema to ${outputPath}.`);
+  } else {
+    console.log(JSON.stringify(schema, null, 2));
+  }
+
   return 0;
 }
 
@@ -189,7 +217,8 @@ function printHelp(): void {
 Usage:
   health-event validate <file.json> [--json]
   health-event redact <file.json> --out <redacted.json> [--strip-free-text]
-  health-event export <file.json> --format csv|jsonl --out <events.csv>
+  health-event export <file.json> --format csv|csv-items|jsonl --out <events.csv>
+  health-event schema [--out schema.json]
   health-event summarize <file.json> [--json]
 
 Local-only CLI for health-adjacent event records. Output is descriptive and does not infer causes, diagnoses, treatments, or safety guidance.`);

@@ -1,0 +1,16 @@
+{
+  "type": "ReviewEvent",
+  "eventId": "review-001",
+  "recordedAt": "2026-06-10T20:00:00.000Z",
+  "timezone": "Europe/Paris",
+  "review": {
+    "status": "reviewed",
+    "relatedEventIds": [
+      "meal-001",
+      "reaction-001"
+    ],
+    "reviewer": "Sample Reviewer",
+    "summary": "Reviewed for completeness only.",
+    "notes": "No app inference recorded."
+  }
+}

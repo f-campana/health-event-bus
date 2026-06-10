@@ -1,0 +1,128 @@
+{
+  "type": "ExportBundle",
+  "bundleId": "bundle-2026-06-10",
+  "createdAt": "2026-06-10T21:00:00.000Z",
+  "schemaVersion": "1.0.0",
+  "events": [
+    {
+      "type": "MealEvent",
+      "eventId": "meal-001",
+      "recordedAt": "2026-06-10T10:30:00.000Z",
+      "timezone": "Europe/Paris",
+      "subject": {
+        "personId": "person-local-1",
+        "displayName": "Sample Person",
+        "email": "sample@example.com",
+        "phone": "+33 1 23 45 67 89"
+      },
+      "tags": [
+        "breakfast",
+        "sample"
+      ],
+      "meal": {
+        "name": "Breakfast",
+        "items": [
+          {
+            "name": "Oatmeal",
+            "quantity": 1,
+            "unit": "bowl",
+            "ingredients": [
+              "oats",
+              "water"
+            ],
+            "notes": "Prepared at home."
+          },
+          {
+            "name": "Coffee",
+            "quantity": 1,
+            "unit": "cup"
+          }
+        ]
+      },
+      "notes": "Receipt was forwarded by sample@example.com."
+    },
+    {
+      "type": "ReactionNote",
+      "eventId": "reaction-001",
+      "recordedAt": "2026-06-10T12:15:00.000Z",
+      "timezone": "Europe/Paris",
+      "tags": [
+        "sample"
+      ],
+      "reaction": {
+        "label": "Digestive discomfort note",
+        "severity": "mild",
+        "startedAt": "2026-06-10T12:00:00.000Z",
+        "durationMinutes": 45,
+        "observations": [
+          "mild discomfort",
+          "resolved without app guidance"
+        ],
+        "relatedEventIds": [
+          "meal-001"
+        ]
+      },
+      "notes": "Observation only."
+    },
+    {
+      "type": "MedicationNote",
+      "eventId": "medication-001",
+      "recordedAt": "2026-06-10T08:00:00.000Z",
+      "timezone": "Europe/Paris",
+      "medication": {
+        "name": "Neutral supplement log",
+        "status": "taken",
+        "takenAt": "2026-06-10T08:00:00.000Z",
+        "dose": {
+          "amount": 1,
+          "unit": "tablet"
+        }
+      },
+      "notes": "Recorded as entered."
+    },
+    {
+      "type": "ContextEvent",
+      "eventId": "context-001",
+      "recordedAt": "2026-06-10T07:00:00.000Z",
+      "timezone": "Europe/Paris",
+      "context": {
+        "category": "sleep",
+        "value": 7.5,
+        "unit": "hours",
+        "startedAt": "2026-06-09T22:30:00.000Z",
+        "endedAt": "2026-06-10T06:00:00.000Z",
+        "notes": "Manually entered."
+      }
+    },
+    {
+      "type": "SourceEvidence",
+      "eventId": "evidence-001",
+      "recordedAt": "2026-06-10T11:00:00.000Z",
+      "timezone": "Europe/Paris",
+      "evidence": {
+        "kind": "receipt",
+        "title": "Local grocery receipt",
+        "capturedAt": "2026-06-10T10:45:00.000Z",
+        "localPath": "./private/receipt-001.jpg",
+        "checksum": "sha256:example",
+        "notes": "Stored locally."
+      }
+    },
+    {
+      "type": "ReviewEvent",
+      "eventId": "review-001",
+      "recordedAt": "2026-06-10T20:00:00.000Z",
+      "timezone": "Europe/Paris",
+      "review": {
+        "status": "reviewed",
+        "relatedEventIds": [
+          "meal-001",
+          "reaction-001"
+        ],
+        "reviewer": "Sample Reviewer",
+        "summary": "Reviewed for completeness only.",
+        "notes": "No app inference recorded."
+      }
+    }
+  ]
+}

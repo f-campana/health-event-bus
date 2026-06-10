@@ -1,0 +1,23 @@
+{
+  "type": "ReactionNote",
+  "eventId": "reaction-001",
+  "recordedAt": "2026-06-10T12:15:00.000Z",
+  "timezone": "Europe/Paris",
+  "tags": [
+    "sample"
+  ],
+  "reaction": {
+    "label": "Digestive discomfort note",
+    "severity": "mild",
+    "startedAt": "2026-06-10T12:00:00.000Z",
+    "durationMinutes": 45,
+    "observations": [
+      "mild discomfort",
+      "resolved without app guidance"
+    ],
+    "relatedEventIds": [
+      "meal-001"
+    ]
+  },
+  "notes": "Observation only."
+}
