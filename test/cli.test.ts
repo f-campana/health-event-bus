@@ -16,6 +16,26 @@ function run(args: string[]) {
 }
 
 describe("health-event CLI", () => {
+  it("exits successfully for explicit help paths", () => {
+    for (const args of [["--help"], ["help"], ["validate", "--help"]]) {
+      const result = run(args);
+
+      assert.equal(result.status, 0);
+      assert.match(result.stdout, /Usage:/);
+      assert.equal(result.stderr, "");
+    }
+  });
+
+  it("keeps missing and unknown commands as errors", () => {
+    const missing = run([]);
+    assert.equal(missing.status, 1);
+    assert.match(missing.stdout, /Usage:/);
+
+    const unknown = run(["unknown"]);
+    assert.equal(unknown.status, 1);
+    assert.match(unknown.stderr, /Unknown command 'unknown'\./);
+  });
+
   it("validates valid fixtures and rejects invalid fixtures", () => {
     const valid = run(["validate", "fixtures/valid-events.json", "--json"]);
     assert.equal(valid.status, 0);

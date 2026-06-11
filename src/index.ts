@@ -17,9 +17,14 @@ const VERSION = "0.1.0";
 export async function main(argv: string[] = process.argv.slice(2)): Promise<number> {
   const parsed = parseArgs(argv);
 
-  if (!parsed.command || parsed.options.help || parsed.command === "help") {
+  if (parsed.options.help || parsed.command === "help") {
     printHelp();
-    return parsed.command ? 0 : 1;
+    return 0;
+  }
+
+  if (!parsed.command) {
+    printHelp();
+    return 1;
   }
 
   if (parsed.command === "version" || parsed.options.version) {
